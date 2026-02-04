@@ -1,0 +1,105 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String          @id @default(uuid())
+  name            String
+  email           String          @unique
+  password        String
+  userInCompanies UserInCompany[]
+  events          Event[]         @relation("userCreateEvent")
+  tasksCreated    Task[]          @relation("userCreateTask")
+  tasksTasked     Task[]          @relation("userTaskTask")
+  invites         Invite[]        @relation("inviteUserCreated")
+}
+
+model Company {
+  id              String          @id @default(uuid())
+  name            String
+  cnpj            String          @unique
+  userInCompanies UserInCompany[]
+  events          Event[]
+  tasks           Task[]
+  invites         Invite[]
+}
+
+model Invite {
+  id              String          @id @default(uuid())
+  companyId       String
+  token           String          @unique @default(cuid())
+  role            Role
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: NoAction)
+  userCreatedId   String
+  userCreated     User            @relation("inviteUserCreated", fields: [userCreatedId], references: [id], onDelete: NoAction)
+  userInCompanies UserInCompany[]
+}
+
+model UserInCompany {
+  id        String  @id @default(uuid())
+  inviteId  String?
+  userId    String
+  companyId String
+  role      Role
+  company   Company @relation(fields: [companyId], references: [id], onDelete: NoAction)
+  user      User    @relation(fields: [userId], references: [id], onDelete: NoAction)
+  invite    Invite? @relation(fields: [inviteId], references: [id], onDelete: NoAction)
+
+  @@unique([userId, companyId])
+}
+
+enum Role {
+  internal_admin
+  internal
+  external_admin
+  externals
+}
+
+model Event {
+  id        String  @id @default(uuid())
+  name      String
+  userId    String
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+  user      User    @relation("userCreateEvent", fields: [userId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  eventAt   DateTime  @default(now())
+  eventType EventType
+}
+
+enum EventType {
+  checkIn
+  checkOut
+  verify
+  lanch
+  lanchReturn
+}
+
+model Task {
+  id           String  @id @default(uuid())
+  name         String
+  userCreateId String
+  companyId    String
+  userTaskerId String
+  monitorTime  Int?
+  company      Company @relation(fields: [companyId], references: [id])
+  userCreated  User    @relation("userCreateTask", fields: [userCreateId], references: [id])
+  userTasker   User    @relation("userTaskTask", fields: [userTaskerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
