@@ -1,9 +1,8 @@
 import { CompanyRepository } from "../../model/company/company.repository";
 import { UserRepository } from "../../model/user/user.repository";
-import { CreateUserBody } from "../../model/user/user.schema";
+import { CreateUserBody } from "../../schemas/user.schema";
 import { hash } from "bcryptjs"
 type Response = {
-    id: string;
     name: string;
     email: string;
 }

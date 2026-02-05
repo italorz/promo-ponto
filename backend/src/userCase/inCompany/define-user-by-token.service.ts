@@ -1,9 +1,13 @@
 import { InviteRepository } from "../../model/invite/invite.repository";
 import { UserInCompanyRepository } from "../../model/userInCompany/userInCompany.repository";
-import { InCompanyCreateBody } from "../../model/userInCompany/userInCompany.schema";
+import { InCompanyCreateBody } from "../../schemas/userInCompany.schema";
 import { Role } from "../../generated/prisma/enums";
-type Response = {
-    userId: string;
+type ResponseWithoutCompanies = {
+    cnpj: string;
+    role: Role;
+    companies: boolean
+}
+type ResponseWithCompanies = {
     cnpj: string;
     role: Role;
 }
@@ -13,7 +17,8 @@ export class DefineUserByTokenService {
     ) {
 
     }
-    async exec(data: InCompanyCreateBody): Promise<Response | null> {
+    async exec(data: InCompanyCreateBody):
+        Promise<ResponseWithoutCompanies | ResponseWithCompanies | null> {
         const token = await this.inviteRepo.getByToken(data.token);
         if (!token) {
             return null;
@@ -29,7 +34,6 @@ export class DefineUserByTokenService {
         }
 
         return {
-            userId: newInCompany.userId,
             cnpj: company.id,
             role: newInCompany.role,
         };

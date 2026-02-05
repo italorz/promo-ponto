@@ -1,10 +1,8 @@
-import { User } from "../../generated/prisma/client";
-import { CreateUserBody } from "./user.schema";
+import { CreateUserBody } from "../../schemas/user.schema";
 import { prisma } from "../../lib/prisma";
-import { UserCreateInput } from "../../generated/prisma/models";
 
 export class UserRepository {
-    async create(user: UserCreateInput) {
+    async create(user: CreateUserBody) {
         return prisma.user.create({
             data: user,
         })

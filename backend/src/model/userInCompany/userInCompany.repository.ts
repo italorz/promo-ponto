@@ -29,8 +29,8 @@ export class UserInCompanyRepository {
             }
         })
     }
-    async getUserInCompanyByUserId(userId: string) {
-        return prisma.userInCompany.findMany({
+    async getByUserId(userId: string) {
+        return prisma.userInCompany.findFirst({
             where: {
                 userId,
             }

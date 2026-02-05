@@ -1,5 +1,7 @@
 import { FastifyInstance } from 'fastify'
-import { CreateUserBodySchema } from '../model/user/user.schema'
+import { CreateUserBodySchema, LoginUserBodySchema } from '../schemas/user.schema'
+import { app } from '../server'
+import { userController } from '../controller/user.controller'
 
 export function userRoutes(app: FastifyInstance) {
     app.get('/', async (req, reply) => {
@@ -9,9 +11,19 @@ export function userRoutes(app: FastifyInstance) {
         schema: {
             body: CreateUserBodySchema,
         }
-    }, async (req, reply) => {
-        return { status: 'ok' }
-    })
+    }, new userController().createUser)
+
+    app.post('/login', {
+        schema: {
+            body: LoginUserBodySchema,
+        }
+    }, new userController().login)
+
+    app.post('/session', {
+        schema: {
+            body: LoginUserBodySchema,
+        }
+    }, new userController().session)
     app.get('/:id', async (req, reply) => {
         return { status: 'ok' }
     })

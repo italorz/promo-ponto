@@ -1,6 +1,6 @@
 import z from "zod";
-import { EventType } from "../../generated/prisma/enums"
-import { Event } from "../../generated/prisma/client"
+import { EventType } from "../generated/prisma/enums"
+import { Event } from "../generated/prisma/client"
 export const CreateEventBodySchema = z.object({
     name: z.string(),
     userId: z.string(),
